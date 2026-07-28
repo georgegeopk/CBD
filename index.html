@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CBD — Banking App</title>
+<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="phone" id="phone">
+
+  <!-- everything scrolls in here; .top-block sticks and collapses (v2/v3) -->
+  <div class="scroller" id="scroller">
+
+  <!-- collapsing header: status bar, app header, balance, quick actions -->
+  <div class="top-block" id="topBlock">
+  <div class="top-block-inner" id="topBlockInner">
+
+  <!-- v1 only: digit-coloured glow, one set per header state (app.js draws both) -->
+  <div class="hero-glow" id="heroGlow"></div>
+  <div class="hero-glow hero-glow--compact" id="heroGlowCompact"></div>
+
+  <!-- status bar -->
+  <div class="status-bar">
+    <p class="status-time">9:41</p>
+    <div class="status-icons">
+      <img src="assets/ios-signal.svg" alt="" class="ic-signal">
+      <img src="assets/ios-wifi.svg" alt="" class="ic-wifi">
+      <img src="assets/ios-battery.svg" alt="" class="ic-battery">
+    </div>
+  </div>
+
+  <!-- app header -->
+  <header class="app-header">
+    <div class="user-profile">
+      <div class="avatar-wrapper">
+        <img src="assets/avatar.png" alt="Aysha">
+      </div>
+      <div class="user-greeting">
+        <p class="greeting-sub">Welcome back</p>
+        <p class="greeting-name">Aysha</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="utility-button grad-stroke stroke-hi"><img src="assets/v2-view.svg" alt="Hide balances" class="ico-24"></button>
+      <button class="utility-button grad-stroke stroke-hi"><img src="assets/v2-bell.svg" alt="Notifications"></button>
+      <button class="utility-button grad-stroke stroke-hi"><img src="assets/v2-message-circle.svg" alt="Messages"></button>
+    </div>
+  </header>
+
+  <div class="balance-hero" id="balanceHero">
+    <div class="balance-main" id="balanceMain">
+      <div class="balance-amount-row">
+        <span class="currency">Đ</span>
+        <span class="amount-int" id="balanceInt">37,025</span><span class="amount-dec">.56</span>
+      </div>
+      <button class="account-pill grad-stroke stroke-mid">
+        Current account *1234
+        <img src="assets/chevron-right.svg" alt="" class="chev-12">
+      </button>
+    </div>
+
+    <!-- v2/v3 scrolled: the same balance + pill as one compact row -->
+    <div class="balance-compact" id="balanceCompact">
+      <p class="compact-amount">Đ<span id="balanceIntCompact">37,025</span>.56</p>
+      <button class="account-pill account-pill--compact grad-stroke stroke-mid">
+        Current account *1234
+        <img src="assets/chevron-right.svg" alt="" class="chev-12">
+      </button>
+    </div>
+  </div>
+
+  <!-- quick actions — the wrapper's height is what collapses -->
+  <div class="qa-wrap" id="qaWrap">
+    <div class="quick-actions">
+      <button class="action action--transfer">
+        <span class="icon-circle grad-stroke stroke-mid"><img src="assets/v2-arrow-right.svg" alt=""></span>
+        <span class="action-label">Transfer</span>
+      </button>
+      <button class="action action--services">
+        <span class="icon-circle grad-stroke stroke-mid"><img src="assets/v2-file.svg" alt=""></span>
+        <span class="action-label">Services</span>
+      </button>
+      <button class="action action--cards">
+        <span class="icon-circle grad-stroke stroke-mid"><img src="assets/v2-credit-card.svg" alt=""></span>
+        <span class="action-label">Cards</span>
+      </button>
+    </div>
+  </div>
+
+  </div><!-- /.top-block-inner -->
+  </div><!-- /.top-block -->
+
+  <!-- balance section -->
+  <section class="balance-section">
+
+    <!-- promo banner -->
+    <div class="promo-outer">
+      <div class="promo-banner grad-stroke stroke-lo" id="promoBanner">
+        <div class="promo-slides" id="promoSlides"></div>
+        <div class="promo-dots" id="promoDots"></div>
+      </div>
+    </div>
+
+    <!-- credit cards panel -->
+    <div class="cc-outer">
+      <div class="credit-cards-panel grad-stroke stroke-lo">
+        <div class="insight-bar">
+          <img src="assets/calendar.svg" alt="" class="ico-v12">
+          <img src="assets/v2-calendar.svg" alt="" class="ico-v3">
+          <p class="insight-v1">3 payments of total AED 1,180 due in the 5 days</p>
+          <p class="insight-v23">3 payments of total AED 23,180 due in the 4 days</p>
+        </div>
+
+        <div class="cc-viewport" id="ccViewport">
+          <div class="cc-track" id="ccTrack"></div>
+        </div>
+
+        <div class="cc-indicators" id="ccIndicators"></div>
+      </div>
+    </div>
+
+    <!-- v2/v3 scrolled: placeholder content below the cards, filled in app.js -->
+    <div class="skeleton" id="skeleton"></div>
+
+    <!-- home indicator -->
+    <div class="home-indicator-wrap"><div class="home-indicator"></div></div>
+  </section>
+
+  </div><!-- /.scroller -->
+
+</div>
+
+<!-- version toggle (dev control) -->
+<div class="version-toggle" id="versionToggle">
+  <button class="version-btn is-active" data-version="1">Version 1</button>
+  <button class="version-btn" data-version="2">Version 2</button>
+  <button class="version-btn" data-version="3">Version 3</button>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,976 @@
+/* =====================================================================
+   CBD Banking App
+   Base styles below = HOMEPAGE V1. The .v2 / .v3 layers at the bottom
+   only restyle what those designs change, so all three share one page.
+   ===================================================================== */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --screen-h: 859px; /* the Figma frame height — the v2/v3 scroll viewport */
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: #cfd8dc;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 0;
+}
+
+button {
+  font-family: inherit;
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+  color: inherit;
+}
+
+img { display: block; }
+
+/* ---------- gradient strokes ----------
+   Figma draws these borders with gradient paints. CSS borders can't hold a
+   gradient, so each element keeps a transparent border for geometry and paints
+   the stroke in an ::after ring masked to the border area only. Every stroke
+   in the file is the same white vertical gradient — solid at the top and
+   bottom edges, transparent through the middle — at a per-element opacity. */
+
+.grad-stroke { position: relative; }
+
+.grad-stroke::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: var(--stroke-w, 1px);
+  background: var(--stroke-grad, linear-gradient(180deg,
+    #fff 0%, rgba(255, 255, 255, 0) 50%, #fff 100%));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: var(--stroke-o, 1);
+  pointer-events: none;
+}
+
+.stroke-full { --stroke-o: 1; }    /* credit card */
+.stroke-hi   { --stroke-o: 0.8; }  /* utility buttons */
+.stroke-mid  { --stroke-o: 0.6; }  /* pill, icon circles */
+.stroke-lo   { --stroke-o: 0.5; }  /* promo banner, cards panel */
+
+/* light-green stroke on Pay Balance */
+.stroke-lime {
+  --stroke-o: 0.6;
+  --stroke-grad: linear-gradient(98deg,
+    #cbff9f 0%, rgba(203, 255, 159, 0.15) 50%, #cbff9f 100%);
+}
+
+/* ---------- phone frame ---------- */
+.phone {
+  position: relative;
+  width: 397px;
+  background: #e7eff1;
+  border-radius: 39px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 60px rgba(12, 38, 56, 0.35);
+  transform: scale(var(--phone-scale, 1));
+  transform-origin: center center;
+}
+
+/* ---------- scroll container ----------
+   All three versions scroll. The scroller gets the frame's 859px height so
+   there's something to scroll; .top-block pins and app.js collapses it.
+   Deliberately a block, not a flex column: as a flex item .top-block would
+   be allowed to shrink past the height we reserve for it. */
+.scroller {
+  width: 100%;
+  flex-shrink: 0;
+  height: var(--screen-h);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overflow-anchor: none; /* don't let anchoring fight the collapsing header */
+  scrollbar-width: none;
+}
+
+.scroller::-webkit-scrollbar { display: none; }
+
+/* .top-block reserves the header's full expanded height in the scroll flow and
+   is what pins; .top-block-inner is the box that actually paints and shrinks.
+   Keeping the two apart is what makes the content below scroll up at 1:1 —
+   if the flow height shrank too, it would move at double speed. */
+.top-block {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  pointer-events: none; /* the reserved space below the header stays clickable */
+}
+
+/* the dark block is the whole top block (Frame 53), with the bars and panels
+   transparent on top of it so the glow behind them shows through */
+.top-block-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* clips the glow to the dark block, and hides the collapse */
+  pointer-events: auto;
+  border-radius: 0 0 30px 30px;
+  background: #0c2638;
+}
+
+/* app.js sets an explicit height on both while collapsing */
+.balance-hero,
+.qa-wrap { overflow: hidden; }
+
+/* ---------- status bar ---------- */
+.status-bar {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  position: relative;
+  z-index: 1;
+}
+
+.status-time {
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.status-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ic-signal  { width: 17px; height: 16px; }
+.ic-wifi    { width: 15px; height: 16px; }
+.ic-battery { width: 25px; height: 18px; }
+
+/* ---------- app header ---------- */
+.app-header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+}
+
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar-wrapper {
+  width: 44px;
+  height: 44px;
+  border: 1px solid #fff;
+  border-radius: 22px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.avatar-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 60% 30%;
+  transform: scale(1.6);
+}
+
+.user-greeting {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.greeting-sub {
+  font-size: 12px;
+  color: #fff;
+  opacity: 0.8;
+}
+
+.greeting-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* glass fill: dark grey → white, both at 10% */
+.utility-button {
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  background: linear-gradient(180deg,
+    rgba(13, 13, 13, 0.2) 0%, rgba(114, 114, 114, 0.2) 100%);
+  border: 1px solid transparent;
+  box-shadow: 0 4px 11.8px rgba(0, 0, 0, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.utility-button img { width: 20px; height: 20px; }
+.utility-button .ico-24 { width: 24px; height: 24px; }
+
+/* ---------- balance section ---------- */
+.balance-section {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 16px;
+  width: 100%;
+}
+
+.promo-outer,
+.cc-outer,
+.skeleton,
+.home-indicator-wrap { margin-top: 16px; }
+
+.balance-hero {
+  position: relative;
+  z-index: 1;
+  padding: 46px 0 16px;
+  border-radius: 0 0 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ---------- balance glow (v1) ----------
+   Two sets of shapes, both children of .top-block-inner so the dark block
+   clips them: the tall one behind the quick actions (72:1912) and the short
+   one behind the collapsed header (84:49). app.js crossfades them on scroll.
+   Each is placed by mapping the exported SVG canvas onto its Figma box —
+   the canvas overhangs the box on every side to leave room for the blur. */
+.hero-glow {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  /* Frame 30 box at (0, 184) 397×343; canvas overhangs 60 left, 199 top */
+  left: -60px;
+  top: -15px;
+  width: 517px;
+  height: 602.051px;
+}
+
+/* Frame 30 box at (0, -136) 397×343; canvas overhangs 60 left, 0 top */
+.hero-glow--compact {
+  top: -136px;
+  height: 403px;
+  opacity: 0;
+}
+
+body.v2 .hero-glow,
+body.v3 .hero-glow { display: none; }
+
+.glow-shape { transition: fill 600ms ease; }
+
+.balance-main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.balance-amount-row {
+  display: flex;
+  align-items: flex-end;
+  color: #fff;
+}
+
+.currency {
+  font-size: 33px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.amount-int {
+  font-size: 41.8px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.amount-dec {
+  font-size: 26.4px;
+  font-weight: 300;
+  color: #fff;
+  line-height: 1.15;
+}
+
+.account-pill {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 16px;
+  border-radius: 45px;
+  background: linear-gradient(180deg,
+    rgba(13, 13, 13, 0.2) 0%, rgba(114, 114, 114, 0.2) 100%);
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 500;
+  color: #fff;
+}
+
+.chev-12 { width: 12px; height: 12px; }
+
+/* ---------- compact balance row (scrolled) ----------
+   Sits on top of .balance-main and crossfades with it; app.js drives the
+   opacity of both. 67px tall in v1 (Frame 51 of 84:17), 63px in v2/v3. */
+.balance-compact {
+  display: flex;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 67px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  opacity: 0;
+}
+
+body.v2 .balance-compact,
+body.v3 .balance-compact { height: 63px; }
+
+.compact-amount {
+  font-size: 20px;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.account-pill--compact { font-size: 12px; font-weight: 600; }
+
+/* ---------- quick actions ---------- */
+/* the balance block and the actions are separate blocks with a 16px gap;
+   the rounded bottom belongs to .top-block-inner, which wraps them both */
+.qa-wrap { margin-top: 16px; }
+
+.quick-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  padding: 16px 20px;
+}
+
+.action {
+  width: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.action--transfer { order: 1; }
+.action--services { order: 2; }
+.action--cards    { order: 3; }
+
+.icon-circle {
+  width: 75px;
+  height: 75px;
+  border-radius: 59px;
+  background: linear-gradient(180deg,
+    rgba(13, 13, 13, 0.2) 0%, rgba(114, 114, 114, 0.2) 100%);
+  border: 1px solid transparent;
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-circle img { width: 28px; height: 28px; }
+
+.action-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  text-align: center;
+}
+
+/* ---------- promo banner ---------- */
+.promo-outer {
+  padding: 0 8px;
+  display: flex;
+  width: 100%;
+}
+
+.promo-banner {
+  position: relative;
+  flex: 1;
+  height: 134px;
+  padding: 16px;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.promo-slides {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.promo-slide {
+  position: absolute;
+  inset: 0;
+  padding: 16px;
+  opacity: 0;
+  transition: opacity 500ms ease;
+  display: flex;
+  align-items: center;
+}
+
+.promo-slide.is-active { opacity: 1; }
+
+.promo-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.promo-copy { color: #fff; position: relative; z-index: 1; }
+
+.promo-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.promo-sub {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.promo-dots {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.promo-dot {
+  position: relative;
+  width: 7.2px;
+  height: 6.3px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.5);
+  overflow: hidden;
+  display: block;
+  transition: width 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.promo-dot.is-active { width: 40px; }
+
+.promo-dot-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 100%;
+  border-radius: 11px;
+  background: #fff;
+  display: block;
+}
+
+/* ---------- credit cards panel ---------- */
+.cc-outer {
+  padding: 0 8px;
+  width: 100%;
+}
+
+.credit-cards-panel {
+  background: #d5e0e3;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  padding: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.insight-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: 14px;
+}
+
+.insight-bar img {
+  width: 19.2px;
+  height: 19.2px;
+}
+
+.insight-bar p {
+  font-size: 12px;
+  font-weight: 600;
+  color: #4f5e62;
+  white-space: nowrap;
+}
+
+/* v1's frame carries different figures from v2/v3 */
+.insight-v23 { display: none; }
+body.v2 .insight-v1,
+body.v3 .insight-v1 { display: none; }
+body.v2 .insight-v23,
+body.v3 .insight-v23 { display: block; }
+
+.ico-v3 { display: none; }
+
+.cc-viewport {
+  width: 100%;
+  overflow: visible;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.cc-viewport:active { cursor: grabbing; }
+
+.cc-track {
+  display: flex;
+  width: 100%;
+  gap: 32px;
+}
+
+.credit-card-detail img {
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.credit-card-detail {
+  width: 100%;
+  flex-shrink: 0;
+  user-select: none;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.9);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.card-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-chip {
+  position: relative;
+  width: 58px;
+  height: 31px;
+  border: 1px solid #375362;
+  border-radius: 6px;
+  background: #253e97;
+  overflow: hidden;
+  display: block;
+  flex-shrink: 0;
+}
+
+.brand-chip img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.card-titles {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.card-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #3b515d;
+  white-space: nowrap;
+}
+
+.card-number {
+  font-size: 12px;
+  font-weight: 400;
+  color: #3b515d;
+}
+
+.card-due {
+  font-size: 12px;
+  color: #3b515d;
+  text-align: right;
+  line-height: 1.3;
+}
+
+.card-mid {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.owe-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.amount-owe {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.owe-label {
+  font-size: 12px;
+  color: #6a7b84;
+}
+
+.owe-value {
+  display: flex;
+  align-items: flex-end;
+  color: #3b515d;
+  line-height: 1;
+}
+
+.owe-cur {
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.owe-value b {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.owe-dec {
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.available {
+  font-size: 12px;
+  color: #6a7b84;
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: #a9bcc3;
+  overflow: hidden;
+}
+
+.progress-fill {
+  width: 0;
+  height: 100%;
+  border-radius: 4px;
+  background: #bee854;
+}
+
+.card-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-pay {
+  flex: 1;
+  padding: 8px 0;
+  border-radius: 18px;
+  border: 1px solid transparent;
+  background: radial-gradient(140% 220% at 56% 57%, #bee854 43%, #71bb63 100%);
+  font-size: 12px;
+  font-weight: 700;
+  color: #11354d;
+  text-align: center;
+}
+
+.btn-split {
+  flex: 1;
+  padding: 8px 0;
+  border-radius: 18px;
+  border: 1px solid #3b5c73;
+  font-size: 12px;
+  font-weight: 700;
+  color: #3b5c73;
+  text-align: center;
+  line-height: 1.35;
+}
+
+.cc-indicators {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.ind {
+  width: 11.75px;
+  height: 4px;
+  border-radius: 2px;
+  background: #5f6f75;
+  opacity: 0.5;
+  display: block;
+}
+
+.ind--active {
+  width: 22.25px;
+  opacity: 1;
+}
+
+/* ---------- skeleton placeholders (v2/v3 scrolled) ----------
+   Frame 67: one group is a 128px title, two full-width lines and a row of
+   three 128px boxes. The row is wider than the phone, so the third box is
+   clipped at the edge — that's how the frame is drawn. */
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 16px 8px;
+  width: 100%;
+}
+
+.sk-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sk {
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: #cfdcdf;
+}
+
+body.v3 .sk { background: rgba(255, 255, 255, 0.2); }
+
+.sk-title { width: 128.4px; height: 24.32px; }
+.sk-line  { width: 100%; height: 17.69px; }
+.sk-row   { display: flex; gap: 12px; }
+.sk-box   { width: 128.4px; height: 149.73px; }
+
+/* ---------- home indicator ---------- */
+.home-indicator-wrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.home-indicator {
+  width: 119px;
+  height: 5.4px;
+  border-radius: 27px;
+  background: #9ea7b3;
+}
+
+/* ---------- debug panel ---------- */
+.debug-panel {
+  position: fixed;
+  top: 24px;
+  left: 24px;
+  z-index: 100;
+  background: #fff;
+  border: 1px solid #b1c1c6;
+  border-radius: 12px;
+  padding: 12px 16px;
+  box-shadow: 0 8px 24px rgba(12, 38, 56, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 220px;
+}
+
+.debug-panel label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1c2c35;
+}
+
+.debug-panel output {
+  font-variant-numeric: tabular-nums;
+  color: #0472d6;
+}
+
+.debug-panel input[type="range"] {
+  width: 100%;
+  accent-color: #0472d6;
+}
+
+/* ---------- version toggle ---------- */
+.version-toggle {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 200;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid #b1c1c6;
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(12, 38, 56, 0.18);
+}
+
+.version-btn {
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1c2c35;
+  transition: background 200ms ease, color 200ms ease;
+}
+
+.version-btn.is-active {
+  background: #1c2c35;
+  color: #fff;
+}
+
+/* the balance slider is a v1-only tool (v2/v3 have no digit glow) */
+body.v2 .debug-panel,
+body.v3 .debug-panel { display: none; }
+
+/* =====================================================================
+   VERSION 2 — green gradient behind the top block, light grey panel
+   ===================================================================== */
+
+/* The gradient block *is* the top block, so it shrinks with it on scroll and
+   stays opaque while the page scrolls underneath the pinned header. */
+body.v2 .top-block-inner {
+  border-radius: 0 0 30px 30px;
+  background: linear-gradient(193.31deg,
+    #c4db3b 8.41%, #8dc552 30.19%, #4cb07a 54.22%, #39a58f 66.9%, #2093ae 89.52%);
+}
+
+body.v2 .qa-wrap,
+body.v3 .qa-wrap { margin-top: 0; }
+
+body.v2 .promo-outer, body.v3 .promo-outer,
+body.v2 .cc-outer,    body.v3 .cc-outer,
+body.v2 .skeleton,    body.v3 .skeleton,
+body.v2 .home-indicator-wrap,
+body.v3 .home-indicator-wrap { margin-top: 17px; }
+
+body.v2 .account-pill,
+body.v3 .account-pill { font-weight: 600; }
+
+body.v2 .balance-hero,
+body.v3 .balance-hero {
+  padding: 32px 0 0;
+  border-radius: 0;
+  gap: 16px;
+}
+
+/* the gradient shows through: v1's dark panels go transparent */
+body.v2 .status-bar,
+body.v2 .app-header,
+body.v2 .balance-hero,
+body.v2 .quick-actions { background: transparent; }
+
+body.v2 .app-header { border-bottom: none; }
+body.v2 .app-header::after { display: none; }
+body.v2 .hero-glow { display: none; }
+body.v2 .quick-actions { border-radius: 0; }
+
+/* glass fills are black → grey in v2/v3 */
+body.v2 .utility-button,
+body.v2 .account-pill,
+body.v2 .icon-circle,
+body.v3 .utility-button,
+body.v3 .account-pill,
+body.v3 .icon-circle {
+  background: linear-gradient(180deg,
+    rgba(0, 0, 0, 0.1) 0%, rgba(102, 102, 102, 0.1) 100%);
+}
+
+body.v2 .credit-cards-panel { background: #cfdcdf; }
+body.v2 .insight-bar p { color: #697274; }
+body.v2 .ind { background: #697274; opacity: 0.5; }
+body.v2 .ind--active { opacity: 1; }
+
+/* v2/v3 cards: rounder corners, navy split button */
+body.v2 .credit-card-detail,
+body.v3 .credit-card-detail { border-radius: 18px; }
+
+/* all three frames use an 18px radius on the CTAs now — only the
+   split button's border colour still differs */
+body.v2 .btn-split,
+body.v3 .btn-split { border-color: #11354d; }
+
+/* =====================================================================
+   VERSION 3 — the whole screen sits on the green gradient
+   ===================================================================== */
+
+body.v3 {
+  --v3-grad: linear-gradient(192.48deg,
+    #c4db3b 1.05%, #8dc552 16.57%, #4cb07a 36.02%, #39a58f 46.28%, #2093ae 64.58%);
+}
+
+body.v3 .phone {
+  background: var(--v3-grad), #e7eff1;
+}
+
+/* The pinned header repaints the same gradient, sized to the full screen and
+   anchored at the top — so it lines up seamlessly with the phone behind it
+   while the page scrolls underneath. */
+/* v3 puts the gradient across the whole screen, so the pinned header has no
+   rounded bottom to cut out of it */
+body.v3 .top-block-inner {
+  background: var(--v3-grad) top left / 100% var(--screen-h) no-repeat;
+  border-radius: 0;
+}
+
+body.v3 .status-bar,
+body.v3 .app-header,
+body.v3 .balance-hero,
+body.v3 .quick-actions { background: transparent; }
+
+body.v3 .app-header { border-bottom: none; }
+body.v3 .app-header::after { display: none; }
+body.v3 .hero-glow { display: none; }
+body.v3 .quick-actions { border-radius: 0; }
+
+body.v3 .credit-cards-panel { background: rgba(0, 0, 0, 0.1); }
+
+body.v3 .insight-bar { padding: 8px 12px; }
+body.v3 .insight-bar p { color: #fff; }
+
+/* v3's panel is translucent black, so its indicators stay white */
+body.v3 .ind { background: #fff; opacity: 0.3; }
+body.v3 .ind--active { opacity: 1; }
+body.v3 .ico-v12 { display: none; }
+body.v3 .ico-v3 { display: block; }

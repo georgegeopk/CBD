@@ -1,0 +1,162 @@
+# CBD Banking App — prototype
+
+Plain HTML/CSS/JS prototype of a banking app home screen, built from Figma.
+No build step, no framework, no dependencies.
+
+- `index.html` — markup for all versions (one page)
+- `style.css` — V1 is the base; `.v2` / `.v3` layers at the bottom restyle it
+- `app.js` — version toggle, balance glow, promo carousel, card carousel,
+  collapsing header + snap, skeleton blocks
+- `assets/` — every image/icon downloaded locally (Figma asset URLs expire in ~7 days)
+
+## Running it
+
+Preview with the `banking-app` entry in `../.claude/launch.json` (port 5533,
+`autoPort` so a second session falls back to a free port).
+Use `preview_start`, never Bash — dev servers must go through the Browser pane.
+
+## Figma
+
+File: https://www.figma.com/design/DK72cKElndXXQnrkRgrXxV/CBD
+Page **FINAL SCREENS 2 › Section 1**:
+
+| Frame | Node |
+|---|---|
+| HOMEPAGE V1 | `72:1881` |
+| HOMEPAGE V1 SCROLLED | `84:17` (named "HOMEPAGE V1" too — tell them apart by x) |
+| HOMEPAGE V2 | `72:1332` |
+| HOMEPAGE V2 SCROLLED | `72:1475` |
+| HOMEPAGE V3 | `72:1607` |
+| HOMEPAGE V3 SCROLLED | `72:1748` |
+
+The unscrolled frames sit at x=263, the scrolled ones at x=739/753.
+
+Older frames referenced in earlier sessions (12:785, 66:4074, …) have been
+deleted — always re-check node IDs before trusting them.
+
+### Reading the design correctly
+
+**`get_design_context` flattens gradient paints into a single solid hex.** Most
+strokes in this file are gradients, so the generated code is misleading. Read
+the real paints first:
+
+```js
+// via use_figma
+const n = await figma.getNodeByIdAsync('72:1332');
+n.strokes; n.fills;   // → GRADIENT_LINEAR stops + opacity
+```
+
+Established facts:
+- Every stroke is the **same white vertical gradient** — solid at the top and
+  bottom edges, fully transparent through the middle — differing only in paint
+  opacity: `1.0` credit card, `0.8` utility buttons, `0.6` pill + icon circles,
+  `0.5` promo banner + cards panel. Pay Balance uses a `#cbff9f` gradient at `0.6`.
+- Glass fills are 2-stop gradients at 10% opacity: grey→white in V1,
+  black→grey in V2/V3.
+
+CSS borders can't hold a gradient, so elements keep a **transparent border for
+geometry** and paint the stroke as a masked `::after` ring (`.grad-stroke` +
+`--stroke-o`). Custom properties inherit — always set `--stroke-w` / `--stroke-o`
+explicitly, or a parent's value leaks into nested buttons.
+
+## The three versions
+
+Toggle at bottom-right swaps a `v2` / `v3` class on `<body>`; V1 is the base CSS.
+
+- **V1** — dark navy block; digit-coloured balance glow; debug balance slider
+  (top-left, 10,000–99,999) drives the glow. Glass fills are `#0d0d0d`→`#727272`
+  at 20% (v2/v3 use black→grey at 10%). No header underline — the radial teal
+  rule was removed in the redesign; don't reintroduce it.
+- **V2** — green→teal gradient block behind the status bar, header, balance and
+  quick actions; light grey panel `#cfdcdf`. The gradient is the background of
+  `.top-block-inner` itself, so it shrinks with the header — there is no
+  separate overlay element to keep in sync.
+- **V3** — that gradient across the whole screen; translucent black panel;
+  white insight text.
+
+Shared: quick actions Transfer/Services/Cards, promo carousel (4 slides, 4s,
+widening-dot progress), 3 swipeable credit cards whose limit bar animates 0→value.
+
+**Removed:** the account boxes, View All button and pinning sheet are gone from
+all versions — deleted, not hidden. Don't reintroduce them.
+
+### Balance glow (V1 only)
+
+One SVG mountain per digit, coloured by the Color Codes palette
+(`0=#BBD139` … `9=#0472D6`), **left to right**. Two variants live in
+`GLOW_VARIANTS` and crossfade on scroll:
+
+| | node | shape | canvas |
+|---|---|---|---|
+| expanded | `72:1912` | 189.547 × 482.051, sharp apex | 517 × 602.051 |
+| compact  | `84:49`   | 189.547 × 104, rounded apex  | 517 × 403 |
+
+Both sit on a 51.864 apex pitch, are blurred at `stdDeviation 30`, and carry a
+`#11344C` fade from offset `0.197943` to transparent at the base.
+
+Two things to know:
+
+- **Each path is written with its apex at x=0 and is symmetric about it.** That
+  is what lets the shapes be laid out left to right in digit order: Figma
+  mirrors the group horizontally, and mirroring a symmetric shape only reverses
+  the order. Don't copy the raw exported path offsets — the export is in
+  reverse digit order.
+- **The glows are children of `.top-block-inner`, not `.balance-hero`.** The
+  dark block clips them, and the bars and panels above them are transparent so
+  the glow shows through — putting a background back on `.status-bar`,
+  `.app-header`, `.balance-hero` or `.quick-actions` hides it.
+
+### Scrolled state (all three versions)
+
+| | expanded → compact | collapse |
+|---|---|---|
+| V1 (`84:17`)  | 415 → **179** | 235px |
+| V2 (`72:1475`) | 368 → **175** | 193px |
+| V3 (`72:1748`) | 368 → **175** | 193px |
+
+`.scroller` gets the frame's 859px height so there's something to scroll;
+`applyCollapse()` maps scroll position onto a progress `p` and drives it:
+
+- quick actions fade out as they lift, their wrapper's height going to 0 —
+  along with the 16px gap above them in V1 (`qaGap`), which has to close too
+- the tall centred balance crossfades with `.balance-compact` (balance left at
+  20px, pill right) — the two opacities **overlap and sum to 1**, or the header
+  goes blank at the midpoint
+- V1 crossfades its two glows on the same curve
+- releasing past 40% of the travel snaps closed, below it snaps open
+
+Three things that will bite if you touch this:
+
+- **`.top-block` reserves the expanded height; `.top-block-inner` is what
+  shrinks.** If the flow height shrank too, content below would scroll up at
+  double speed and never line up with the frame.
+- **`.scroller` must not be a flex column** — as a flex item `.top-block` is
+  allowed to shrink past its reserved height, which silently undoes the above.
+- **`overflow-anchor: none`** on the scroller; otherwise Chrome's scroll
+  anchoring fights the collapse and drags you back to the top.
+
+The snap is a hand-rolled rAF tween, not `scrollTo({behavior:'smooth'})` —
+resizing the header mid-flight aborts the native animation half-open.
+
+Skeleton placeholders (`84:199` / `72:1599` / `72:1872`) sit below the cards,
+tiled `SKELETON_GROUPS` times for scroll travel. The three-box row is wider than
+the phone, so the third box is clipped at the edge — that's how the frame is
+drawn. Fill is `#cfdcdf` in V1/V2, `rgba(255,255,255,0.2)` in V3.
+
+Section gaps are **16px in V1, 17px in V2/V3** — that difference is in the
+frames, not a mistake.
+
+### Sizing
+
+`fitPhone()` transform-scales the phone so it always fits the viewport height.
+Anything measuring with `getBoundingClientRect()` and applying the result as
+layout px must divide by `--phone-scale`. Prefer `offsetHeight`, which is
+already in unscaled layout px and needs no correction.
+
+## Conventions
+
+- Match the Figma frame exactly unless told otherwise; ask before inventing.
+- Download assets locally rather than referencing Figma URLs.
+- Verify changes in the Browser pane and share a screenshot; don't ask the user
+  to check manually.
+- State is in-memory only — a reload resets the slider and carousels.
