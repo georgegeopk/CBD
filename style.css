@@ -1099,11 +1099,13 @@ body.v3 .ico-v3 { display: block; }
    ===================================================================== */
 
 @media (max-width: 640px) {
+  /* MOBILE_MARGIN / MOBILE_GAP in app.js must match these two values —
+     fitPhone subtracts them to work out the height left for the phone */
   body {
     flex-direction: column;
-    justify-content: flex-start;
-    gap: 16px;
-    padding: 16px 0;
+    justify-content: center;
+    gap: 12px;
+    padding: 12px 0;
   }
 
   /* the debug panel is appended by app.js, so it lands last in the DOM */

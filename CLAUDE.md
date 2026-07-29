@@ -61,6 +61,21 @@ explicitly, or a parent's value leaks into nested buttons.
 
 ## The three versions
 
+> **The toggle labels no longer match the internal names.** Slots 1 and 3 were
+> swapped in the UI only, via `DESIGN_FOR_SLOT` in app.js. The CSS layers, the
+> class names and the Figma frames all keep their original meaning.
+>
+> | Toggle button | `<body>` class | Design | Figma |
+> |---|---|---|---|
+> | Version 1 | `v3` | full-screen gradient | `72:1607` |
+> | Version 2 | `v2` | gradient block + grey panel | `72:1332` |
+> | Version 3 | *(none — base CSS)* | dark navy + digit glow | `72:1881` |
+>
+> Everything below this box uses the **internal** names, so "V1" means the
+> dark navy design even though the app labels it Version 3. If that gets
+> confusing, the fix is to renumber the CSS properly rather than to edit the
+> map. The app boots into slot 1, so `setVersion('1')` runs at the end of app.js.
+
 Toggle at bottom-right swaps a `v2` / `v3` class on `<body>`; V1 is the base CSS.
 
 - **V1** — dark navy block; digit-coloured balance glow; debug balance slider
@@ -192,11 +207,24 @@ frames, not a mistake.
 
 ### Sizing
 
-`fitPhone()` transform-scales the phone to fit. **Desktop fits the height;
-mobile (`max-width: 640px`) fits the width** and lets the page scroll — fitting
-the height there would resize the phone every time the browser hides or shows
-its chrome, since that changes `innerHeight`. The resize handler ignores
-height-only changes on mobile for the same reason.
+`fitPhone()` transform-scales the phone to fit, never up. Desktop fits the
+viewport height. **Mobile fits the height left over after the slider and the
+version toggle**, so the whole stack sits on one screen with a 12px margin top
+and bottom, capped by the width so it can't overflow sideways. The phone keeps
+its 397×859 proportions throughout. The resize handler ignores height-only
+changes on mobile, so the phone doesn't jump as the browser chrome slides in
+and out on scroll.
+
+Two traps in here:
+
+- **`fitPhone` must not reset `--phone-scale` to 1 before measuring.** It has
+  no need to — `offsetWidth`/`offsetHeight` ignore transforms — and briefly
+  unscaling the phone overflows the page, which moves `innerHeight` and
+  `innerWidth` and silently corrupts the result.
+- It runs **two passes**, because its own change to the layout can alter the
+  viewport metrics the next measurement depends on.
+- `MOBILE_MARGIN` / `MOBILE_GAP` in app.js must match the mobile `body`
+  padding and gap in style.css.
 
 The transform doesn't shrink the layout box, so `.phone` carries a negative
 margin of `(scale - 1) × size / 2` on each axis to pull it back to its visual

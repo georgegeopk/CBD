@@ -9,29 +9,62 @@ const versionToggle = document.getElementById('versionToggle');
 const MOBILE = '(max-width: 640px)';
 const isMobile = () => window.matchMedia(MOBILE).matches;
 
+// must match the mobile body padding/gap in style.css
+const MOBILE_MARGIN = 12;
+const MOBILE_GAP = 12;
+
 function phoneScale() {
   return parseFloat(getComputedStyle(document.documentElement)
     .getPropertyValue('--phone-scale')) || 1;
 }
 
-// keep the whole phone visible: scale it down to fit.
-// Desktop fits the height. Mobile fits the *width* and lets the page scroll —
-// fitting the height there would resize the phone every time the browser
-// hides or shows its chrome on scroll, since that changes innerHeight.
-function fitPhone() {
-  document.documentElement.style.setProperty('--phone-scale', '1');
-  const scale = isMobile()
-    ? Math.min(1, (window.innerWidth - 32) / phoneEl.offsetWidth)
-    : Math.min(1, (window.innerHeight - 48) / phoneEl.offsetHeight);
-  document.documentElement.style.setProperty('--phone-scale', scale.toFixed(4));
+// height the slider and toggle take up either side of the phone on mobile
+function stackChromeH() {
+  let h = 0;
+  for (const el of [document.querySelector('.debug-panel'), versionToggle]) {
+    if (el && getComputedStyle(el).display !== 'none') h += el.offsetHeight + MOBILE_GAP;
+  }
+  return h;
 }
 
-function setVersion(v) {
+// keep the whole phone visible: scale it down to fit, never up.
+// Mobile fits the height left over after the slider and toggle so the whole
+// stack sits on one screen, and is capped by the width so it can't overflow
+// sideways. The phone keeps its 397x859 proportions in both cases.
+// Deliberately does NOT reset the scale to 1 before measuring: offsetWidth and
+// offsetHeight ignore the transform anyway, and briefly unscaling the phone
+// makes the page overflow, which moves innerHeight/innerWidth and skews the
+// result. Two passes so the first pass's own layout change can't skew it either.
+function fitPhone() {
+  for (let pass = 0; pass < 2; pass++) {
+    void document.body.offsetHeight; // flush the previous pass before measuring
+    let scale;
+    if (isMobile()) {
+      const availH = window.innerHeight - stackChromeH() - MOBILE_MARGIN * 2;
+      const availW = window.innerWidth - MOBILE_MARGIN * 2;
+      scale = Math.min(1, availH / phoneEl.offsetHeight, availW / phoneEl.offsetWidth);
+    } else {
+      scale = Math.min(1, (window.innerHeight - 48) / phoneEl.offsetHeight);
+    }
+    document.documentElement.style.setProperty('--phone-scale', scale.toFixed(4));
+  }
+}
+
+/* The toggle keeps its chronological 1-2-3 order, but the designs behind
+   slots 1 and 3 are swapped: "Version 1" now shows the full-gradient design
+   and "Version 3" the dark navy one. Only this map changes — the CSS layers,
+   the internal class names and the Figma frame numbers all keep their
+   original meaning, so `.v3` is still the gradient and the unclassed base is
+   still dark navy. See the mapping table in CLAUDE.md. */
+const DESIGN_FOR_SLOT = { '1': '3', '2': '2', '3': '1' };
+
+function setVersion(slot) {
+  const design = DESIGN_FOR_SLOT[slot] || slot;
   document.body.classList.remove('v2', 'v3');
-  if (v !== '1') document.body.classList.add('v' + v);
+  if (design !== '1') document.body.classList.add('v' + design);
   versionToggle.querySelectorAll('.version-btn').forEach(b =>
-    b.classList.toggle('is-active', b.dataset.version === v));
-  if (v === '1') renderBalanceGlow(); // digit glow is v1 only
+    b.classList.toggle('is-active', b.dataset.version === slot));
+  if (design === '1') renderBalanceGlow(); // digit glow is the dark design only
   scroller.scrollTop = 0;
   heroGlow.style.opacity = '';
   heroGlowCompact.style.opacity = '';
@@ -587,3 +620,8 @@ dbgSlider.addEventListener('input', () => {
   balanceIntCompactEl.textContent = formatted;
   renderBalanceGlow();
 });
+
+/* ---------- Boot ----------
+   Runs last so the debug panel exists and fitPhone can measure it.
+   Slot 1 is the gradient design after the swap, so this is not a no-op. */
+setVersion('1');
