@@ -184,8 +184,8 @@ document.getElementById('skeleton').innerHTML =
 /* ---------- Balance glow (digit-coded gradient shapes, v1 only) ----------
    One mountain per digit, coloured left to right. Two variants: the tall
    expanded glow behind the quick actions (72:1912) and the short compact one
-   behind the collapsed header (84:49). Both share a 189.547 base width on a
-   51.864 pitch, so only the profile and canvas differ.
+   behind the collapsed header (84:49). They differ in profile, canvas and
+   apex pitch, so each variant carries its own numbers.
 
    Each path is written with its apex at x=0 and is symmetric about it, which
    is why the shapes can simply be laid out left to right in digit order:
@@ -196,18 +196,16 @@ document.getElementById('skeleton').innerHTML =
 const DIGIT_COLORS = ['#bbd139', '#a5d253', '#90d26c', '#7cd383', '#69d199',
                       '#58ccad', '#47c8c2', '#32b8d1', '#1b95d4', '#0472d6'];
 
-const GLOW_PITCH = 51.864; // apex-to-apex spacing
-
 const GLOW_VARIANTS = {
   glowX: { // expanded — 72:1912
     el: 'heroGlow',
-    path: 'M0 60C9.623 220.685 42.05 542.051 94.774 542.051L-94.773 542.051C-42.049 542.051 -9.622 220.685 0 60Z',
-    w: 517, h: 602.051, fadeFrom: 60, fadeTo: 542.051,
+    path: 'M0 60C10.073 220.685 44.019 542.051 99.212 542.051L-99.213 542.051C-44.019 542.051 -10.074 220.685 0 60Z',
+    w: 517, h: 602.051, pitch: 49.643, fadeFrom: 60, fadeTo: 542.051,
   },
   glowC: { // compact — 84:49
     el: 'heroGlowCompact',
     path: 'M-2.0855 240.559C-1.4835 238.593 1.4835 238.593 2.0855 240.559C13.7825 278.748 45.3655 343 94.7735 343L-94.7735 343C-45.3655 343 -13.7825 278.748 -2.0855 240.559Z',
-    w: 517, h: 403, fadeFrom: 240.559, fadeTo: 343,
+    w: 517, h: 403, pitch: 51.863, fadeFrom: 240.559, fadeTo: 343,
   },
 };
 
@@ -224,10 +222,10 @@ function renderGlow(id, spec, digits) {
     return;
   }
 
-  const firstApex = spec.w / 2 - (digits.length - 1) * GLOW_PITCH / 2;
+  const firstApex = spec.w / 2 - (digits.length - 1) * spec.pitch / 2;
 
   const shapes = digits.map((d, i) => `
-    <g transform="translate(${firstApex + i * GLOW_PITCH}, 0)" filter="url(#${id}Blur)">
+    <g transform="translate(${firstApex + i * spec.pitch}, 0)" filter="url(#${id}Blur)">
       <path class="glow-shape" d="${spec.path}" fill="${DIGIT_COLORS[d]}"/>
       <path d="${spec.path}" fill="url(#${id}Fade)"/>
     </g>`).join('');

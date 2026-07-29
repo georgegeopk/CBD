@@ -163,6 +163,22 @@ img { display: block; }
   padding: 12px 16px;
 }
 
+/* 2px rule along the bottom of the header block (Frame 52) — a horizontal
+   gradient, solid through the middle third and fading out to both edges.
+   Drawn as an overlay rather than a border so it stays inside the 68px
+   header height, the way Figma aligns the stroke. */
+.app-header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg,
+    rgba(70, 97, 101, 0) 0%, #466165 32%, #466165 68%, rgba(70, 97, 101, 0) 100%);
+  pointer-events: none;
+}
+
 .user-profile {
   display: flex;
   align-items: center;
@@ -215,7 +231,7 @@ img { display: block; }
   height: 44px;
   border-radius: 22px;
   background: linear-gradient(180deg,
-    rgba(13, 13, 13, 0.2) 0%, rgba(114, 114, 114, 0.2) 100%);
+    rgba(13, 13, 13, 0.3) 0%, rgba(84, 84, 84, 0.3) 100%);
   border: 1px solid transparent;
   box-shadow: 0 4px 11.8px rgba(0, 0, 0, 0.05);
   display: flex;
@@ -234,6 +250,7 @@ img { display: block; }
   width: 100%;
 }
 
+.insight-bar,
 .promo-outer,
 .cc-outer,
 .skeleton,
@@ -259,9 +276,9 @@ img { display: block; }
   position: absolute;
   z-index: 0;
   pointer-events: none;
-  /* Frame 30 box at (0, 184) 397×343; canvas overhangs 60 left, 199 top */
+  /* Frame 30 box at (0, 107) 397×343; canvas overhangs 60 left, 199 top */
   left: -60px;
-  top: -15px;
+  top: -92px;
   width: 517px;
   height: 602.051px;
 }
@@ -318,7 +335,7 @@ body.v3 .hero-glow { display: none; }
   padding: 8px 16px;
   border-radius: 45px;
   background: linear-gradient(180deg,
-    rgba(13, 13, 13, 0.2) 0%, rgba(114, 114, 114, 0.2) 100%);
+    rgba(13, 13, 13, 0.3) 0%, rgba(84, 84, 84, 0.3) 100%);
   border: 1px solid transparent;
   font-size: 14px;
   font-weight: 500;
@@ -369,12 +386,16 @@ body.v3 .balance-compact { height: 63px; }
   padding: 16px 20px;
 }
 
+/* v1 tucks the label inside the circle: the circle is the full 90px height of
+   the row, and the label is pulled back up over it. Negative margins rather
+   than absolute positioning so the icon stays flex-centred and the row keeps
+   its height without a hard-coded value. */
 .action {
   width: 100px;
+  height: 90px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
 }
 
 .action--transfer { order: 1; }
@@ -382,26 +403,40 @@ body.v3 .balance-compact { height: 63px; }
 .action--cards    { order: 3; }
 
 .icon-circle {
-  width: 75px;
-  height: 75px;
+  width: 90px;
+  height: 90px;
   border-radius: 59px;
-  background: linear-gradient(180deg,
-    rgba(13, 13, 13, 0.2) 0%, rgba(114, 114, 114, 0.2) 100%);
+  background: linear-gradient(146.42deg,
+    rgba(13, 13, 13, 0.3) 6.7%, rgba(78, 78, 78, 0.3) 93.3%);
   border: 1px solid transparent;
-  backdrop-filter: blur(10px);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.icon-circle img { width: 28px; height: 28px; }
+/* shifts the icon 7.5px above centre to leave room for the label below it */
+.icon-circle img {
+  width: 28px;
+  height: 28px;
+  margin-top: -15px;
+}
 
 .action-label {
-  font-size: 13px;
-  font-weight: 700;
+  /* the circle is positioned, so a static label would paint *under* its
+     translucent fill and come out grey — keep the label on top */
+  position: relative;
+  z-index: 1;
+  margin-top: -38.5px; /* lands the label 51.5px down inside the circle */
+  font-size: 12px;
+  font-weight: 500;
   color: #fff;
   text-align: center;
 }
+
+/* Figma spaces Services differently from the other two: its icon sits 2px
+   higher and its label 2px lower, giving a 4px gap where the others have 0 */
+.action--services .icon-circle img { margin-top: -19px; }
+.action--services .action-label { margin-top: -36.5px; }
 
 /* ---------- promo banner ---------- */
 .promo-outer {
@@ -513,13 +548,15 @@ body.v3 .balance-compact { height: 63px; }
   gap: 12px;
 }
 
+/* Frame 48 — a free-standing centred row between the header and the promo,
+   no longer inside the cards panel */
 .insight-bar {
   width: 100%;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   padding: 0 12px;
-  border-radius: 14px;
 }
 
 .insight-bar img {
@@ -879,9 +916,10 @@ body.v2 .top-block-inner {
 body.v2 .qa-wrap,
 body.v3 .qa-wrap { margin-top: 0; }
 
-body.v2 .promo-outer, body.v3 .promo-outer,
-body.v2 .cc-outer,    body.v3 .cc-outer,
-body.v2 .skeleton,    body.v3 .skeleton,
+body.v2 .insight-bar,  body.v3 .insight-bar,
+body.v2 .promo-outer,  body.v3 .promo-outer,
+body.v2 .cc-outer,     body.v3 .cc-outer,
+body.v2 .skeleton,     body.v3 .skeleton,
 body.v2 .home-indicator-wrap,
 body.v3 .home-indicator-wrap { margin-top: 17px; }
 
@@ -895,13 +933,37 @@ body.v3 .balance-hero {
   gap: 16px;
 }
 
+/* v2/v3 keep the older quick actions: smaller blurred circle, label below it */
+body.v2 .action,
+body.v3 .action {
+  height: auto;
+  gap: 8px;
+}
+
+/* the fill itself comes from the shared v2/v3 glass rule above */
+body.v2 .icon-circle,
+body.v3 .icon-circle {
+  width: 75px;
+  height: 75px;
+  backdrop-filter: blur(10px);
+}
+
+body.v2 .icon-circle img,
+body.v3 .icon-circle img { margin-top: 0; }
+
+body.v2 .action-label,
+body.v3 .action-label {
+  margin-top: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
 /* the gradient shows through: v1's dark panels go transparent */
 body.v2 .status-bar,
 body.v2 .app-header,
 body.v2 .balance-hero,
 body.v2 .quick-actions { background: transparent; }
 
-body.v2 .app-header { border-bottom: none; }
 body.v2 .app-header::after { display: none; }
 body.v2 .hero-glow { display: none; }
 body.v2 .quick-actions { border-radius: 0; }
@@ -925,6 +987,9 @@ body.v2 .ind--active { opacity: 1; }
 /* v2/v3 cards: rounder corners, navy split button */
 body.v2 .credit-card-detail,
 body.v3 .credit-card-detail { border-radius: 18px; }
+
+/* v3's card sits on the green gradient, so it's a touch more opaque */
+body.v3 .credit-card-detail { background: rgba(255, 255, 255, 0.95); }
 
 /* all three frames use an 18px radius on the CTAs now — only the
    split button's border colour still differs */
@@ -959,14 +1024,12 @@ body.v3 .app-header,
 body.v3 .balance-hero,
 body.v3 .quick-actions { background: transparent; }
 
-body.v3 .app-header { border-bottom: none; }
 body.v3 .app-header::after { display: none; }
 body.v3 .hero-glow { display: none; }
 body.v3 .quick-actions { border-radius: 0; }
 
 body.v3 .credit-cards-panel { background: rgba(0, 0, 0, 0.1); }
 
-body.v3 .insight-bar { padding: 8px 12px; }
 body.v3 .insight-bar p { color: #fff; }
 
 /* v3's panel is translucent black, so its indicators stay white */

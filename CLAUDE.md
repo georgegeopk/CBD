@@ -64,9 +64,13 @@ explicitly, or a parent's value leaks into nested buttons.
 Toggle at bottom-right swaps a `v2` / `v3` class on `<body>`; V1 is the base CSS.
 
 - **V1** — dark navy block; digit-coloured balance glow; debug balance slider
-  (top-left, 10,000–99,999) drives the glow. Glass fills are `#0d0d0d`→`#727272`
-  at 20% (v2/v3 use black→grey at 10%). No header underline — the radial teal
-  rule was removed in the redesign; don't reintroduce it.
+  (top-left, 10,000–99,999) drives the glow. Glass fills are `#0d0d0d`→`#545454`
+  at 30%, except the icon circles which use `#0d0d0d`→`#4e4e4e` at 30% on a
+  146.42° axis and have **no** backdrop blur (v2/v3 keep black→grey at 10% and
+  the blur). The header block (`72:1884`) carries a 2px rule on its bottom
+  edge: a **horizontal** gradient, `#466165` solid from 32%–68% and fading to
+  transparent at both ends. It's an `::after` overlay, not a border, so it
+  stays inside the 68px header height the way Figma aligns the stroke.
 - **V2** — green→teal gradient block behind the status bar, header, balance and
   quick actions; light grey panel `#cfdcdf`. The gradient is the background of
   `.top-block-inner` itself, so it shrinks with the header — there is no
@@ -74,8 +78,32 @@ Toggle at bottom-right swaps a `v2` / `v3` class on `<body>`; V1 is the base CSS
 - **V3** — that gradient across the whole screen; translucent black panel;
   white insight text.
 
-Shared: quick actions Transfer/Services/Cards, promo carousel (4 slides, 4s,
-widening-dot progress), 3 swipeable credit cards whose limit bar animates 0→value.
+Shared: quick actions Transfer/Services/Cards, the one-liner, promo carousel
+(4 slides, 4s, widening-dot progress), 3 swipeable credit cards whose limit bar
+animates 0→value.
+
+The **one-liner** (`.insight-bar`) is a free-standing centred row between the
+header and the promo — a sibling of `.promo-outer`, **not** inside the cards
+panel. It moved out of the panel in all three frames; only its colour and
+figures differ per version.
+
+V1's **quick actions** put the label *inside* a 90px circle (`91:2`/`91:4`/
+`91:8` are children of `icon-circle`). Rather than restructure the markup —
+V2/V3 still want the label below a 75px circle — the label stays a sibling and
+negative margins pull it up over the circle. `.action` is a fixed 90px so the
+overlap doesn't add row height.
+
+The frame spaces the three differently, so the margins are per-action:
+
+| | icon top | label top | icon margin | label margin |
+|---|---|---|---|---|
+| Transfer / Cards | 23.5 | 51.5 | `-15px` | `-38.5px` |
+| Services | 21.5 | 53.5 | `-19px` | `-36.5px` |
+
+For a circle of height `h` with one flex-centred icon, `iconTop = h/2 - 14 +
+M/2`, and `labelTop = h + L`. **`.action-label` must stay `position: relative`
+with a `z-index`** — `.icon-circle` is positioned, so a static label paints
+*underneath* its translucent fill and comes out grey instead of white.
 
 **Removed:** the account boxes, View All button and pinning sheet are gone from
 all versions — deleted, not hidden. Don't reintroduce them.
@@ -86,13 +114,14 @@ One SVG mountain per digit, coloured by the Color Codes palette
 (`0=#BBD139` … `9=#0472D6`), **left to right**. Two variants live in
 `GLOW_VARIANTS` and crossfade on scroll:
 
-| | node | shape | canvas |
-|---|---|---|---|
-| expanded | `72:1912` | 189.547 × 482.051, sharp apex | 517 × 602.051 |
-| compact  | `84:49`   | 189.547 × 104, rounded apex  | 517 × 403 |
+| | node | shape | pitch | canvas |
+|---|---|---|---|---|
+| expanded | `72:1912` | 198.425 × 482.051, sharp apex | 49.643 | 517 × 602.051 |
+| compact  | `84:49`   | 189.547 × 104, rounded apex   | 51.863 | 517 × 403 |
 
-Both sit on a 51.864 apex pitch, are blurred at `stdDeviation 30`, and carry a
-`#11344C` fade from offset `0.197943` to transparent at the base.
+The pitches differ — don't assume one constant. Both are blurred at
+`stdDeviation 30` and carry a `#11344C` fade from offset `0.197943` to
+transparent at the base.
 
 Two things to know:
 
@@ -110,7 +139,7 @@ Two things to know:
 
 | | expanded → compact | collapse |
 |---|---|---|
-| V1 (`84:17`)  | 415 → **179** | 235px |
+| V1 (`84:17`)  | 406 → **179** | 226px |
 | V2 (`72:1475`) | 368 → **175** | 193px |
 | V3 (`72:1748`) | 368 → **175** | 193px |
 
