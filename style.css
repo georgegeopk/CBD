@@ -597,37 +597,55 @@ body.v3 .balance-compact { height: 63px; }
   gap: 12px;
 }
 
-/* Frame 48 — a free-standing centred row between the header and the promo,
-   no longer inside the cards panel */
+/* Frame 48 (103:2 / 103:16 / 103:38) — a full-width button between the header
+   and the promo, no longer inside the cards panel. Same fill/text/border in
+   v1 and v2; v3 overrides to its translucent-black treatment below. */
 .insight-bar {
   width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
   padding: 0 12px;
 }
 
-.insight-bar img {
-  width: 19.2px;
-  height: 19.2px;
+.insight-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-radius: 18px;
+  border: 1px solid transparent;
+  background: #d5e0e3;
 }
 
-.insight-bar p {
+.insight-btn-left {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0; /* lets the nowrap label ellipsis-truncate instead of overflowing */
+}
+
+.insight-btn img {
+  width: 19.2px;
+  height: 19.2px;
+  flex-shrink: 0;
+}
+
+.insight-btn-label {
   font-size: 12px;
   font-weight: 600;
   color: #4f5e62;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* v1's frame carries different figures from v2/v3 */
-.insight-v23 { display: none; }
-body.v2 .insight-v1,
-body.v3 .insight-v1 { display: none; }
-body.v2 .insight-v23,
-body.v3 .insight-v23 { display: block; }
+.insight-btn .chev-v12,
+.insight-btn .chev-v3 {
+  width: 5.414px;
+  height: 8px;
+  flex-shrink: 0;
+}
 
-.ico-v3 { display: none; }
+.ico-v3, .chev-v3 { display: none; }
 
 .cc-viewport {
   width: 100%;
@@ -1035,7 +1053,6 @@ body.v3 .icon-circle {
 }
 
 body.v2 .credit-cards-panel { background: #cfdcdf; }
-body.v2 .insight-bar p { color: #697274; }
 body.v2 .ind { background: #697274; opacity: 0.5; }
 body.v2 .ind--active { opacity: 1; }
 
@@ -1085,13 +1102,20 @@ body.v3 .quick-actions { border-radius: 0; }
 
 body.v3 .credit-cards-panel { background: rgba(0, 0, 0, 0.1); }
 
-body.v3 .insight-bar p { color: #fff; }
+/* v3's button matches the panel: translucent black, white text/icon/chevron */
+/* note: internal .v3 is the full-gradient design, labelled "Version 1" in the
+   UI toggle since versions 1 and 3 were swapped — see the mapping table in
+   CLAUDE.md. */
+body.v3 .insight-btn { background: rgba(0, 0, 0, 0.1); --stroke-o: 0.5; }
+body.v3 .insight-btn-label { color: #fff; }
 
 /* v3's panel is translucent black, so its indicators stay white */
 body.v3 .ind { background: #fff; opacity: 0.3; }
 body.v3 .ind--active { opacity: 1; }
-body.v3 .ico-v12 { display: none; }
-body.v3 .ico-v3 { display: block; }
+body.v3 .ico-v12,
+body.v3 .chev-v12 { display: none; }
+body.v3 .ico-v3,
+body.v3 .chev-v3 { display: block; }
 
 /* =====================================================================
    MOBILE — stack the dev controls around the phone instead of pinning
