@@ -56,19 +56,21 @@
     <div class="balance-main" id="balanceMain">
       <div class="balance-amount-row">
         <span class="currency">Đ</span>
-        <span class="amount-int" id="balanceInt">37,025</span><span class="amount-dec">.56</span>
+        <span class="amount-int" id="balanceInt">37,025</span><span class="amount-dec" id="balanceDec">.56</span>
       </div>
       <button class="account-pill grad-stroke stroke-mid">
-        Current account *1234
+        <span id="acctLabel">Current account *1234</span>
         <img src="assets/chevron-right.svg" alt="" class="chev-12">
       </button>
+      <!-- one dot per account; swipe the balance or tap a dot to switch -->
+      <div class="balance-dots" id="balanceDots"></div>
     </div>
 
     <!-- v2/v3 scrolled: the same balance + pill as one compact row -->
     <div class="balance-compact" id="balanceCompact">
-      <p class="compact-amount">Đ<span id="balanceIntCompact">37,025</span>.56</p>
+      <p class="compact-amount">Đ<span id="balanceIntCompact">37,025</span><span id="balanceDecCompact">.56</span></p>
       <button class="account-pill account-pill--compact grad-stroke stroke-mid">
-        Current account *1234
+        <span id="acctLabelCompact">Current account *1234</span>
         <img src="assets/chevron-right.svg" alt="" class="chev-12">
       </button>
     </div>

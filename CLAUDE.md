@@ -82,6 +82,18 @@ Shared: quick actions Transfer/Services/Cards, the one-liner, promo carousel
 (4 slides, 4s, widening-dot progress), 3 swipeable credit cards whose limit bar
 animates 0→value.
 
+The **account carousel** (`93:552` / `93:559`) is four dots under the pill —
+a third child of `.balance-main`, so it picks up that block's gap (**20px in
+v1, 16px in v2/v3**; that gap sets both balance→pill and pill→dots). Swipe the
+balance block or tap a dot; balance, decimals and pill label crossfade while
+the dots stay put. Each account keeps its own balance, and in v1 the debug
+slider writes back to whichever is showing, so edits survive a swipe.
+
+The crossfade is driven by an `.is-swapping` class on `.phone`, **not** by
+animating `.balance-main` — `applyCollapse()` already owns that element's
+opacity for the scroll collapse and the two would fight. The dots need no
+hiding logic when collapsed: they fade out with the rest of the block.
+
 The **one-liner** (`.insight-bar`) is a free-standing centred row between the
 header and the promo — a sibling of `.promo-outer`, **not** inside the cards
 panel. It moved out of the panel in all three frames; only its colour and
@@ -139,9 +151,12 @@ Two things to know:
 
 | | expanded → compact | collapse |
 |---|---|---|
-| V1 (`84:17`)  | 406 → **179** | 226px |
-| V2 (`72:1475`) | 368 → **175** | 193px |
-| V3 (`72:1748`) | 368 → **175** | 193px |
+| V1 (`84:17`)  | 434 → **179** | 255px |
+| V2 (`72:1475`) | 389 → **175** | 214px |
+| V3 (`72:1748`) | 389 → **175** | 214px |
+
+(the expanded figures grew when the account dots were added; all three are
+measured at runtime, so nothing is hard-coded to them)
 
 `.scroller` gets the frame's 859px height so there's something to scroll;
 `applyCollapse()` maps scroll position onto a progress `p` and drives it:
@@ -177,10 +192,26 @@ frames, not a mistake.
 
 ### Sizing
 
-`fitPhone()` transform-scales the phone so it always fits the viewport height.
+`fitPhone()` transform-scales the phone to fit. **Desktop fits the height;
+mobile (`max-width: 640px`) fits the width** and lets the page scroll — fitting
+the height there would resize the phone every time the browser hides or shows
+its chrome, since that changes `innerHeight`. The resize handler ignores
+height-only changes on mobile for the same reason.
+
+The transform doesn't shrink the layout box, so `.phone` carries a negative
+margin of `(scale - 1) × size / 2` on each axis to pull it back to its visual
+size. Without it a scaled-down phone still reserves 397×859 and overflows
+narrow screens.
+
 Anything measuring with `getBoundingClientRect()` and applying the result as
-layout px must divide by `--phone-scale`. Prefer `offsetHeight`, which is
-already in unscaled layout px and needs no correction.
+layout px must divide by `--phone-scale` (`phoneScale()` returns it). Prefer
+`offsetLeft`/`offsetHeight`, which are already unscaled. Pointer deltas are in
+screen px and **do** need dividing — see `dragMove()`.
+
+`.cc-track` is `position: relative` on purpose: the cards are measured with
+`offsetLeft`, and a transformed element becomes its children's `offsetParent`,
+so without an explicit one the reference frame would change depending on
+whether a transform happened to be applied.
 
 ## Conventions
 

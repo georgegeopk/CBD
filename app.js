@@ -6,11 +6,23 @@ const versionToggle = document.getElementById('versionToggle');
 
 /* ---------- Version toggle (v1 / v2 / v3) ---------- */
 
-// keep the whole phone visible: scale it down if it's taller than the viewport
+const MOBILE = '(max-width: 640px)';
+const isMobile = () => window.matchMedia(MOBILE).matches;
+
+function phoneScale() {
+  return parseFloat(getComputedStyle(document.documentElement)
+    .getPropertyValue('--phone-scale')) || 1;
+}
+
+// keep the whole phone visible: scale it down to fit.
+// Desktop fits the height. Mobile fits the *width* and lets the page scroll —
+// fitting the height there would resize the phone every time the browser
+// hides or shows its chrome on scroll, since that changes innerHeight.
 function fitPhone() {
   document.documentElement.style.setProperty('--phone-scale', '1');
-  const available = window.innerHeight - 48; // body padding
-  const scale = Math.min(1, available / phoneEl.offsetHeight);
+  const scale = isMobile()
+    ? Math.min(1, (window.innerWidth - 32) / phoneEl.offsetWidth)
+    : Math.min(1, (window.innerHeight - 48) / phoneEl.offsetHeight);
   document.documentElement.style.setProperty('--phone-scale', scale.toFixed(4));
 }
 
@@ -32,7 +44,18 @@ versionToggle.addEventListener('click', (e) => {
   if (btn) setVersion(btn.dataset.version);
 });
 
-window.addEventListener('resize', () => { fitPhone(); measureCollapse(); });
+// mobile browsers fire resize as their chrome slides in and out on scroll,
+// which only changes the height — ignore those so the phone doesn't jump
+let lastW = window.innerWidth;
+
+window.addEventListener('resize', () => {
+  const widthChanged = window.innerWidth !== lastW;
+  lastW = window.innerWidth;
+  if (isMobile() && !widthChanged) return;
+  fitPhone();
+  measureCollapse();
+});
+
 window.addEventListener('load', () => { fitPhone(); measureCollapse(); });
 
 /* ---------- Collapsing header on scroll (v2 / v3) ----------
@@ -253,6 +276,92 @@ function renderBalanceGlow() {
 
 renderBalanceGlow();
 
+/* ---------- Account carousel (93:552 / 93:559) ----------
+   Four accounts behind the balance; swipe the balance block or tap a dot.
+   The balance and pill crossfade in place — the dots don't, so the active
+   one stays visible while the number swaps behind it. */
+
+const accounts = [
+  { label: 'Current account *1234', int: 37025, dec: '.56' },
+  { label: 'Savings account *5678', int: 82140, dec: '.20' },
+  { label: 'Salary account *9012',  int: 14680, dec: '.75' },
+  { label: 'Joint account *3456',   int: 58390, dec: '.08' },
+];
+
+const SWAP_MS = 180; // must match the .balance-amount-row opacity transition
+
+const balanceIntEl = document.getElementById('balanceInt');
+const balanceDecEl = document.getElementById('balanceDec');
+const balanceIntCompactEl = document.getElementById('balanceIntCompact');
+const balanceDecCompactEl = document.getElementById('balanceDecCompact');
+const acctLabelEl = document.getElementById('acctLabel');
+const acctLabelCompactEl = document.getElementById('acctLabelCompact');
+const balanceDotsEl = document.getElementById('balanceDots');
+
+let acctIndex = 0;
+let swapping = false;
+
+accounts.forEach((_, i) => {
+  const dot = document.createElement('span');
+  dot.className = 'acct-dot' + (i === 0 ? ' acct-dot--active' : '');
+  dot.addEventListener('click', () => goToAccount(i));
+  balanceDotsEl.appendChild(dot);
+});
+
+const acctDots = [...balanceDotsEl.children];
+
+// writes the current account into both the tall and the compact header
+function paintAccount() {
+  const a = accounts[acctIndex];
+  const formatted = a.int.toLocaleString('en-US');
+  balanceIntEl.textContent = formatted;
+  balanceIntCompactEl.textContent = formatted;
+  balanceDecEl.textContent = a.dec;
+  balanceDecCompactEl.textContent = a.dec;
+  acctLabelEl.textContent = a.label;
+  acctLabelCompactEl.textContent = a.label;
+  renderBalanceGlow();          // digit colours follow the balance (v1)
+  // looked up by id rather than closed over: the debug panel is built at the
+  // bottom of this file, so its consts are still in the temporal dead zone here
+  const slider = document.getElementById('dbgSlider');
+  if (slider) {
+    slider.value = a.int;
+    document.getElementById('dbgOut').textContent = formatted;
+  }
+}
+
+function goToAccount(i) {
+  i = Math.max(0, Math.min(accounts.length - 1, i));
+  if (i === acctIndex || swapping) return;
+  acctIndex = i;
+  acctDots.forEach((d, k) => d.classList.toggle('acct-dot--active', k === acctIndex));
+
+  // fade out, swap the text at the bottom of the fade, fade back in
+  swapping = true;
+  phoneEl.classList.add('is-swapping');
+  setTimeout(() => {
+    paintAccount();
+    phoneEl.classList.remove('is-swapping');
+    swapping = false;
+  }, SWAP_MS);
+}
+
+/* swipe across the balance block */
+let acctStartX = null;
+
+balanceMain.addEventListener('pointerdown', (e) => {
+  acctStartX = e.clientX;
+});
+
+balanceMain.addEventListener('pointerup', (e) => {
+  if (acctStartX === null) return;
+  const dx = (e.clientX - acctStartX) / phoneScale();
+  acctStartX = null;
+  if (Math.abs(dx) > 40) goToAccount(acctIndex + (dx < 0 ? 1 : -1));
+});
+
+balanceMain.addEventListener('pointercancel', () => { acctStartX = null; });
+
 /* ---------- Promo ad carousel (auto, 4s per ad) ---------- */
 
 const promoAds = [
@@ -397,11 +506,13 @@ function animateBar(i) {
 const CC_GAP = 32;
 
 function ccOffset() {
-  // measure the card's true position instead of multiplying widths,
-  // so subpixel rounding can't leave a sliver of the previous card
-  const track = ccTrack.getBoundingClientRect();
-  const card = ccCards[ccIndex].getBoundingClientRect();
-  return card.left - track.left;
+  // measure the card's true position instead of multiplying widths, so
+  // subpixel rounding can't leave a sliver of the previous card.
+  // offsetLeft is unscaled layout px and ignores the track's own transform —
+  // getBoundingClientRect would return *scaled* px and land the card short of
+  // centre by a factor of --phone-scale on any screen that shrinks the phone.
+  // .cc-track is positioned, so this is already relative to the track.
+  return ccCards[ccIndex].offsetLeft;
 }
 
 function goToCard(i, animate = true) {
@@ -426,7 +537,9 @@ function dragStart(x) {
 
 function dragMove(x) {
   if (dragStartX === null) return;
-  dragDelta = x - dragStartX;
+  // pointer coords are in screen px; the track moves in the phone's unscaled
+  // layout px, so the drag has to be divided back out or the card lags the finger
+  dragDelta = (x - dragStartX) / phoneScale();
   // resist at the edges
   if ((ccIndex === 0 && dragDelta > 0) || (ccIndex === creditCards.length - 1 && dragDelta < 0)) {
     dragDelta *= 0.35;
@@ -466,9 +579,11 @@ const dbgSlider = document.getElementById('dbgSlider');
 const dbgOut = document.getElementById('dbgOut');
 
 dbgSlider.addEventListener('input', () => {
-  const formatted = Number(dbgSlider.value).toLocaleString('en-US');
+  const value = Number(dbgSlider.value);
+  const formatted = value.toLocaleString('en-US');
+  accounts[acctIndex].int = value; // sticks when you swipe away and back
   dbgOut.textContent = formatted;
-  document.getElementById('balanceInt').textContent = formatted;
-  document.getElementById('balanceIntCompact').textContent = formatted;
+  balanceIntEl.textContent = formatted;
+  balanceIntCompactEl.textContent = formatted;
   renderBalanceGlow();
 });

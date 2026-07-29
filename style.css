@@ -7,7 +7,8 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 :root {
-  --screen-h: 859px; /* the Figma frame height — the v2/v3 scroll viewport */
+  --screen-h: 859px; /* the Figma frame height — the scroll viewport */
+  --phone-w: 397px;
 }
 
 body {
@@ -71,7 +72,7 @@ img { display: block; }
 /* ---------- phone frame ---------- */
 .phone {
   position: relative;
-  width: 397px;
+  width: var(--phone-w);
   background: #e7eff1;
   border-radius: 39px;
   overflow: hidden;
@@ -80,6 +81,11 @@ img { display: block; }
   box-shadow: 0 24px 60px rgba(12, 38, 56, 0.35);
   transform: scale(var(--phone-scale, 1));
   transform-origin: center center;
+  /* scaling doesn't shrink the layout box, so pull it in by whatever the
+     transform leaves over on each side — without this a scaled-down phone
+     still reserves its full 397×859 and overflows narrow screens */
+  margin: calc((var(--phone-scale, 1) - 1) * var(--screen-h) / 2)
+          calc((var(--phone-scale, 1) - 1) * var(--phone-w) / 2);
 }
 
 /* ---------- scroll container ----------
@@ -263,7 +269,6 @@ img { display: block; }
   border-radius: 0 0 24px 24px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
 }
 
 /* ---------- balance glow (v1) ----------
@@ -295,12 +300,13 @@ body.v3 .hero-glow { display: none; }
 
 .glow-shape { transition: fill 600ms ease; }
 
+/* this gap sets both balance→pill and pill→dots: 20px in v1, 16px in v2/v3 */
 .balance-main {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: 20px;
 }
 
 .balance-amount-row {
@@ -343,6 +349,49 @@ body.v3 .hero-glow { display: none; }
 }
 
 .chev-12 { width: 12px; height: 12px; }
+
+/* ---------- account carousel (93:552 / 93:559) ----------
+   A third child of .balance-main, so it inherits that block's gap: 20px in
+   v1, 16px in v2/v3, matching both frames. It fades out with the rest of the
+   block as the header collapses, which is why the compact row has no dots. */
+.balance-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.acct-dot {
+  width: 11.75px;
+  height: 4px;
+  border-radius: 2px;
+  background: #fff;
+  opacity: 0.5;
+  display: block;
+  cursor: pointer;
+  transition: width 350ms cubic-bezier(0.22, 1, 0.36, 1), opacity 250ms ease;
+}
+
+.acct-dot--active {
+  width: 22.25px;
+  opacity: 1;
+}
+
+/* the balance and pill crossfade on account change. Deliberately NOT on
+   .balance-main — app.js drives that element's opacity for the scroll
+   collapse, and the two would fight over the same property. */
+.balance-amount-row,
+.account-pill,
+.compact-amount,
+.account-pill--compact { transition: opacity 180ms ease; }
+
+.is-swapping .balance-amount-row,
+.is-swapping .account-pill,
+.is-swapping .compact-amount,
+.is-swapping .account-pill--compact { opacity: 0; }
+
+/* horizontal swipe to change account, without blocking vertical scroll */
+.balance-main { touch-action: pan-y; }
 
 /* ---------- compact balance row (scrolled) ----------
    Sits on top of .balance-main and crossfades with it; app.js drives the
@@ -589,7 +638,11 @@ body.v3 .insight-v23 { display: block; }
 
 .cc-viewport:active { cursor: grabbing; }
 
+/* positioned so it is always the cards' offsetParent — app.js measures each
+   card with offsetLeft, and without this the parent would silently change
+   depending on whether a transform is currently applied */
 .cc-track {
+  position: relative;
   display: flex;
   width: 100%;
   gap: 32px;
@@ -930,8 +983,10 @@ body.v2 .balance-hero,
 body.v3 .balance-hero {
   padding: 32px 0 0;
   border-radius: 0;
-  gap: 16px;
 }
+
+body.v2 .balance-main,
+body.v3 .balance-main { gap: 16px; }
 
 /* v2/v3 keep the older quick actions: smaller blurred circle, label below it */
 body.v2 .action,
@@ -1037,3 +1092,39 @@ body.v3 .ind { background: #fff; opacity: 0.3; }
 body.v3 .ind--active { opacity: 1; }
 body.v3 .ico-v12 { display: none; }
 body.v3 .ico-v3 { display: block; }
+
+/* =====================================================================
+   MOBILE — stack the dev controls around the phone instead of pinning
+   them to the corners: slider on top, phone, version toggle below.
+   ===================================================================== */
+
+@media (max-width: 640px) {
+  body {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 16px;
+    padding: 16px 0;
+  }
+
+  /* the debug panel is appended by app.js, so it lands last in the DOM */
+  .debug-panel   { order: -1; }
+  .phone         { order: 0; }
+  .version-toggle { order: 1; }
+
+  .debug-panel,
+  .version-toggle {
+    position: static;
+    width: auto;
+  }
+
+  /* slider beside the label rather than under it */
+  .debug-panel {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    width: min(340px, calc(100% - 32px));
+  }
+
+  .debug-panel label { flex: none; gap: 8px; }
+  .debug-panel input[type="range"] { flex: 1; }
+}
