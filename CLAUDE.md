@@ -114,11 +114,12 @@ The **one-liner** (`.insight-bar` → `.insight-btn`, Frame 48 / `103:2` /
 and the promo — a sibling of `.promo-outer`, **not** inside the cards panel.
 It's a real `<button>` for tap-target sizing, but decorative: no click handler.
 
-The copy is now identical in all three frames ("3 payments of total AED 1,180
-due in the 5 days") — a change from an earlier session where V2/V3
-deliberately kept their own "23,180 … 4 days" figures. If Figma ever
-re-diverges the copy per version, that's a deliberate design decision to
-confirm, not an assumption to make.
+The copy is now identical in all three frames — a change from an earlier
+session where V2/V3 deliberately kept their own "23,180 … 4 days" figures. If
+Figma ever re-diverges the copy per version, that's a deliberate design
+decision to confirm, not an assumption to make. Note: the Figma text layer
+reads "due in **the** 5 days"; the built copy drops the "the" — that's a typo
+fix George requested, not drift. Don't "correct" it back to match Figma.
 
 Fill/text are shared between the internal `v1` (dark navy) and `v2` designs:
 `#d5e0e3` background, `#4f5e62` text, full-opacity white `grad-stroke
