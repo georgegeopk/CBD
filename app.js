@@ -384,6 +384,11 @@ let acctStartX = null;
 
 balanceMain.addEventListener('pointerdown', (e) => {
   acctStartX = e.clientX;
+  // keep receiving events when a mouse drag strays outside the block —
+  // otherwise the pointerup lands elsewhere and the swipe silently dies.
+  // Not when the press starts on a dot: capture retargets the derived click
+  // to balanceMain, which would swallow the dot's own click handler.
+  if (!e.target.closest('.acct-dot')) balanceMain.setPointerCapture(e.pointerId);
 });
 
 balanceMain.addEventListener('pointerup', (e) => {

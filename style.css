@@ -390,8 +390,22 @@ body.v3 .hero-glow { display: none; }
 .is-swapping .compact-amount,
 .is-swapping .account-pill--compact { opacity: 0; }
 
-/* horizontal swipe to change account, without blocking vertical scroll */
-.balance-main { touch-action: pan-y; }
+/* horizontal swipe to change account, without blocking vertical scroll.
+   user-select off so a mouse drag swipes instead of highlighting the
+   balance text, with grab cursors to signal it — same feel as the cards. */
+.balance-main {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.balance-main:active { cursor: grabbing; }
+
+.balance-main img {
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
 
 /* ---------- compact balance row (scrolled) ----------
    Sits on top of .balance-main and crossfades with it; app.js drives the
